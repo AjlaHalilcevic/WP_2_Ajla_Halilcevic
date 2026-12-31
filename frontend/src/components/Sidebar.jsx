@@ -1,4 +1,4 @@
-function Sidebar() {
+function Sidebar({ stranica, onPromjena}) {
     return (
         <aside className="sidebar">
             <div className="logo">
@@ -7,8 +7,31 @@ function Sidebar() {
             </div>
 
             <nav className="navigation">
-                <a href="#pocetna">Početna</a>
-                <a href="#pacijenti">Pacijenti</a>
+
+                <button
+                    type="button"
+                    className={
+                        stranica === 'pocetna'
+                            ? 'nav-button active'
+                            : 'nav-button'
+                    }
+                    onClick={() => onPromjena('pocetna')}
+                >
+                    Početna
+                </button>
+
+                <button
+                    type="button"
+                    className={
+                        stranica === 'pacijenti'
+                            ? 'nav-button active'
+                            : 'nav-button'
+                    }
+                    onClick={() => onPromjena('pacijenti')}
+                >
+                    Pacijenti
+                </button>
+
             </nav>
 
         </aside>

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import Sidebar from './components/Sidebar.jsx'
 import PatientTable from './components/PatientTable.jsx'
 import PatientForm from './components/PatientForm.jsx'
+import StatCard from './components/StatCard.jsx'
 
 import './App.css'
 
@@ -14,6 +15,7 @@ function App() {
   const [porukaBrisanja, setPorukaBrisanja] = useState('')
   const [greskaBrisanja, setGreskaBrisanja] =useState('')
   const [brisanje, setBrisanje] = useState(false)
+  const [stranica, setStranica] = useState('pocetna')
 
   useEffect(() => {
 
@@ -106,78 +108,103 @@ function App() {
   return (
     <div className="app-layout">
 
-      <Sidebar />
+      <Sidebar 
+        stranica={stranica}
+        onPromjena={(novaStranica) => {
+          setStranica(novaStranica)
+          window.scrollTo(0, 0)
+        }}
+      />
 
       <main className="main-content">
-        
-        <header className="page-header" id="pocetna">
-          <h1>Pregled ordinacije</h1>
-          <p>Dobro došli u informacioni sistem LaminaDent.</p>
-        </header>
 
-      <section className="statistics">
-        
-        <div className='stat-card'>
-          <p>Ukupno pacijenata</p>
+        {}
+        {stranica === 'pocetna' && (
+          <>
+            <header className="page-header">
+              <h1>Pregled ordinacije</h1>
+              <p>Dobro došli u informacioni sistem LaminaDent.</p>
+            </header>
 
-          <h2> 
-            {ucitavanje || greska ? '_' : pacijenti.length}
-          </h2>
+            <section className="statistics">
 
-          <span>Evidentirani pacijenti</span>
-        </div>
-      
-      </section>
+            <StatCard
+              naziv="Ukupno pacijenata"
+              vrijednost={
+                ucitavanje || greska
+                ? '_'
+                : pacijenti.length
+              }
+              opis="Evidentirani pacijenti"
+            />
 
-      <section className="content-card form-card">
+            </section>
 
-        <PatientForm
-          key={pacijentZaIzmjenu?.id ?? 'novi'}
-          pacijent={pacijentZaIzmjenu}
-          onOdustani={() => setPacijentZaIzmjenu(null)}
-          onDodano={() => {
-            setUcitavanje(true)
-            setGreska('')
-            setOsvjezi((prethodni) => prethodni + 1)
-          }}
-        />
-        
-      </section>
-
-      <section className='content-card' id="pacijenti">
-
-        <h2>Pacijenti</h2>
-
-        {porukaBrisanja && (
-          <p className="success-message">
-            {porukaBrisanja}
-          </p>
+            {greska && (
+              <p className="error-message">
+                {greska}
+              </p>
+            )}
+          </>
         )}
+        {}
 
-        {greskaBrisanja && (
-          <p className="error-message">
-            {greskaBrisanja}
-          </p>
-        )}
+        {stranica === 'pacijenti' && (
+          <>
+            <header className="page-header">
+              <h1>Pacijenti</h1>
+              <p>Evidencija i upravljanje podacima pacijenata ordinacije.</p>
+            </header>
 
-        {ucitavanje && (
-          <p>Učitavanje podataka...</p>
-        )}
+            <section className="content-card form-card">
 
-        {greska && (
-          <p className="error-message">{greska}</p>
-        )}
+              <PatientForm
+                key={pacijentZaIzmjenu?.id ?? 'novi'}
+                pacijent={pacijentZaIzmjenu}
+                onOdustani={() => setPacijentZaIzmjenu(null)}
+                onDodano={() => {
+                  setUcitavanje(true)
+                  setGreska('')
+                  setOsvjezi((prethodni) => prethodni + 1)
+                }}
+              />
+            </section>
 
-        {!ucitavanje && !greska && (
-          <PatientTable 
-            pacijenti={pacijenti}
-            onIzmijeni={setPacijentZaIzmjenu}
-            onObrisi={obrisiPacijenta}
-            brisanje={brisanje}  
-          />
-        )}
+            <section className='content-card'>
 
-      </section>
+            <h2>Lista pacijenata</h2>
+
+            {porukaBrisanja && (
+              <p className="success-message">
+                {porukaBrisanja}
+              </p>
+            )}
+
+            {greskaBrisanja && (
+              <p className="error-message">
+                {greskaBrisanja}
+              </p>
+            )}
+
+            {ucitavanje && (
+              <p>Učitavanje podataka...</p>
+            )}
+
+            {greska && (
+              <p className="error-message">{greska}</p>
+            )}
+
+            {!ucitavanje && !greska && (
+              <PatientTable 
+                pacijenti={pacijenti}
+                onIzmijeni={setPacijentZaIzmjenu}
+                onObrisi={obrisiPacijenta}
+                brisanje={brisanje}  
+              />
+            )}
+          </section>
+        </>
+      )}
 
     </main>
 
