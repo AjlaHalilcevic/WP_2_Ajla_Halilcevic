@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import Sidebar from './components/Sidebar.jsx'
 import PatientTable from './components/PatientTable.jsx'
+import PatientForm from './components/PatientForm.jsx'
 
 import './App.css'
 
@@ -8,6 +9,7 @@ function App() {
   const [pacijenti, setPacijenti] = useState([])
   const [ucitavanje, setUcitavanje] = useState(true)
   const [greska, setGreska] = useState('')
+  const [osvjezi, setOsvjezi] = useState(0)
 
   useEffect(() => {
 
@@ -39,7 +41,7 @@ function App() {
       return () => {
         aktivno = false
       }
-  }, [])
+  }, [osvjezi])
 
   return (
     <div className="app-layout">
@@ -65,6 +67,18 @@ function App() {
           <span>Evidentirani pacijenti</span>
         </div>
       
+      </section>
+
+      <section className="content-card form-card">
+
+        <PatientForm
+          onDodano={() => {
+            setUcitavanje(true)
+            setGreska('')
+            setOsvjezi((prethodni) => prethodni + 1)
+          }}
+        />
+        
       </section>
 
       <section className='content-card' id="pacijenti">
