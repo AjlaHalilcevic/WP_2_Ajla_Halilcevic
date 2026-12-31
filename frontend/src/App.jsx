@@ -10,6 +10,7 @@ function App() {
   const [ucitavanje, setUcitavanje] = useState(true)
   const [greska, setGreska] = useState('')
   const [osvjezi, setOsvjezi] = useState(0)
+  const [pacijentZaIzmjenu, setPacijentZaIzmjenu] = useState(null)
 
   useEffect(() => {
 
@@ -72,6 +73,9 @@ function App() {
       <section className="content-card form-card">
 
         <PatientForm
+          key={pacijentZaIzmjenu?.id ?? 'novi'}
+          pacijent={pacijentZaIzmjenu}
+          onOdustani={() => setPacijentZaIzmjenu(null)}
           onDodano={() => {
             setUcitavanje(true)
             setGreska('')
@@ -94,7 +98,10 @@ function App() {
         )}
 
         {!ucitavanje && !greska && (
-          <PatientTable pacijenti={pacijenti} />
+          <PatientTable 
+            pacijenti={pacijenti}
+            onIzmijeni={setPacijentZaIzmjenu}  
+          />
         )}
 
       </section>

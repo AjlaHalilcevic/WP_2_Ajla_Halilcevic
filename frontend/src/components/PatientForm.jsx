@@ -1,12 +1,12 @@
 import { useState } from "react"
 
-function PatientForm({ onDodano }) {
+function PatientForm({ onDodano, pacijent, onOdustani }) {
 
     const pocetniPodaci = {
-        ime: '',
-        prezime: '',
-        telefon: '',
-        datum_rodjenja: '',
+        ime: pacijent?.ime ?? '',
+        prezime: pacijent?.prezime ?? '',
+        telefon: pacijent?.telefon ?? '',
+        datum_rodjenja: pacijent?.datum_rodjenja ?? '',
     }
 
     const [podaci, setPodaci] = useState(pocetniPodaci)
@@ -32,8 +32,12 @@ function PatientForm({ onDodano }) {
         setSpremanje(true)
 
         try {
-            const odgovor = await fetch('/api/pacijenti.php', {
-                method: 'POST',
+            const adresa = pacijent
+                ? `/api/pacijenti.php?id=${pacijent.id}`
+                : '/api/pacijenti.php'
+            
+            const odgovor = await fetch(adresa, {
+                method: pacijent ? 'PUT' : 'POST',
                 headers: {
                     'Content-Type': 'application/json'
                 }, 
@@ -44,8 +48,15 @@ function PatientForm({ onDodano }) {
 
             if (odgovor.ok && rezultat.uspjeh) {
 
-                setPoruka('Pacijent je uspješno dodat.')
+                setPoruka(
+                    pacijent
+                        ? 'Podaci pacijenta su uspješno izmijenjeni.'
+                        : 'Pacijent je uspješno dodat.'
+                    )
+                
+                if (!pacijent) {
                 setPodaci(pocetniPodaci)
+                }
 
                 onDodano()
 
@@ -65,7 +76,7 @@ function PatientForm({ onDodano }) {
             className="patitent-form"
             onSubmit={dodajPacijenta}
         >
-            <h2>Dodavanje pacijenta</h2>
+            <h2>{pacijent ? 'Izmjena pacijenta' : 'Dodavanje pacijenta'}</h2>
 
             <div className="form-grid">
 
@@ -141,14 +152,30 @@ function PatientForm({ onDodano }) {
                 <p className="error-message">{greska}</p>
             )}
 
-            <button
-                type="submit"
-                className="primary-button"
-                disabled={spremanje}
-            >
+            <div className="form-action">
 
-                {spremanje ? 'Spremanje...' : '+ Dodaj pacijenta'}
-            </button>
+                <button
+                    type="submit"
+                    className="primary-button"
+                    disabled={spremanje}
+                >
+
+                    {spremanje ? 'Spremanje...' 
+                    : pacijent ? 'Sačuvaj izmjene' 
+                    : '+ Dodaj pacijenta'}
+                </button>
+
+                {pacijent && (
+                    <button
+                        type="button"
+                        className="secondary-button"
+                        onClick={onOdustani}
+                        disabled={spremanje}
+                    >
+                        Odustani
+                    </button>
+                )}
+            </div>
 
         </form>
     )

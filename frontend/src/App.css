@@ -252,3 +252,37 @@
     grid-template-columns: 1fr;
   }
 }
+
+.edit-button {
+  border: none;
+  border-radius: 6px;
+  padding: 8px 13px;
+  background-color: #e5f2fa;
+  color: #397fa7;
+  font-size: 13px;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.edit-button:hover {
+  background-color: #cae5f5;
+}
+
+.form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.secondary-button {
+  background-color: white;
+  color: #687b8c;
+  border: 1px solid #d5dfe8;
+  border-radius: 8px;
+  padding: 12px 20px;
+  cursor: pointer;
+}
+
+.secondary-button:hover {
+  background-color: #f4f7fb;
+}
