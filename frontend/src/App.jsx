@@ -11,6 +11,9 @@ function App() {
   const [greska, setGreska] = useState('')
   const [osvjezi, setOsvjezi] = useState(0)
   const [pacijentZaIzmjenu, setPacijentZaIzmjenu] = useState(null)
+  const [porukaBrisanja, setPorukaBrisanja] = useState('')
+  const [greskaBrisanja, setGreskaBrisanja] =useState('')
+  const [brisanje, setBrisanje] = useState(false)
 
   useEffect(() => {
 
@@ -43,6 +46,62 @@ function App() {
         aktivno = false
       }
   }, [osvjezi])
+
+  async function obrisiPacijenta(pacijent) {
+
+    if (brisanje) return
+
+    const potvrda = window.confirm(
+      `Da li ste sigurni da želite obrisati pacijenta ${pacijent.ime} ${pacijent.prezime}?`
+    )
+
+    if (!potvrda) return
+
+    setPorukaBrisanja('')
+    setGreskaBrisanja('')
+    setBrisanje(true)
+
+    try {
+
+      const odgovor = await fetch(
+        `/api/pacijenti.php?id=${pacijent.id}`,
+        {
+          method: 'DELETE'
+        }
+      )
+
+      const rezultat = await odgovor.json()
+
+      if (odgovor.ok && rezultat.uspjeh) {
+        setPorukaBrisanja(
+          'Pacijent je uspješno obrisan.'
+        )
+
+        setPacijentZaIzmjenu((prethodni) =>
+          prethodni?.id === pacijent.id ? null : prethodni
+        )
+
+        setUcitavanje(true)
+        setGreska('')
+        setOsvjezi((prethodni) => prethodni + 1)
+
+      } else {
+        setGreskaBrisanja(
+          rezultat.poruka || 'Brisanje nije uspjelo.'
+        )
+      }
+
+    } catch {
+      setGreskaBrisanja(
+        'Greška pri komunikaciji sa serverom.'
+      )
+    } finally {
+
+      setBrisanje(false)
+
+    }
+    
+  }
 
   return (
     <div className="app-layout">
@@ -89,6 +148,18 @@ function App() {
 
         <h2>Pacijenti</h2>
 
+        {porukaBrisanja && (
+          <p className="success-message">
+            {porukaBrisanja}
+          </p>
+        )}
+
+        {greskaBrisanja && (
+          <p className="error-message">
+            {greskaBrisanja}
+          </p>
+        )}
+
         {ucitavanje && (
           <p>Učitavanje podataka...</p>
         )}
@@ -100,7 +171,9 @@ function App() {
         {!ucitavanje && !greska && (
           <PatientTable 
             pacijenti={pacijenti}
-            onIzmijeni={setPacijentZaIzmjenu}  
+            onIzmijeni={setPacijentZaIzmjenu}
+            onObrisi={obrisiPacijenta}
+            brisanje={brisanje}  
           />
         )}
 
