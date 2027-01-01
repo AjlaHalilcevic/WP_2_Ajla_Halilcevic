@@ -1,4 +1,4 @@
-function AppointmentTable({ termini }) {
+function AppointmentTable({ termini, onPromjenaStatusa, spremanjeStatusa }) {
     
     function formatirajDatum(datum) {
 
@@ -36,6 +36,7 @@ function AppointmentTable({ termini }) {
                         <th>Datum termina</th>
                         <th>Vrijeme termina</th>
                         <th>Status</th>
+                        <th>Akcije</th>
                     </tr>
                 </thead>
 
@@ -68,12 +69,53 @@ function AppointmentTable({ termini }) {
                                 </span>
                             </td>
 
+                            <td>
+
+                                {termin.status === 'Zakazan' ? (
+                                    <div className="appointment-actions">
+
+                                        <button
+                                            className="complete-button"
+                                            disabled={spremanjeStatusa !== null}
+                                            onClick={() =>
+                                                onPromjenaStatusa(
+                                                    termin.id,
+                                                    'Završen'
+                                                )
+                                            }
+                                        >
+                                            Završi
+                                        </button>
+
+                                        <button
+                                            className="cancel-appointment-button"
+                                            disabled={spremanjeStatusa !== null}
+                                            onClick={() =>
+                                                onPromjenaStatusa(
+                                                    termin.id,
+                                                    'Otkazan'
+                                                )
+                                            }
+                                        >
+                                            Otkaži
+                                        </button>
+
+                                    </div>
+                                ) : (
+
+                                    <span className="no-actions">
+                                        —
+                                    </span>
+                                )}
+
+                            </td>
+
                         </tr>
                     ))}
 
                     {termini.length === 0 && (
                         <tr>
-                            <td colSpan={5}>
+                            <td colSpan={6}>
                                 Nema evidentiranih termina.
                             </td>
                         </tr>

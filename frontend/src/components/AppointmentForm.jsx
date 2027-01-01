@@ -88,7 +88,7 @@ function AppointmentForm({ pacijenti, onDodano}) {
     }
 
     return (
-        <section className="content-card">
+        <section className="content-card appointment-form-card">
 
             <h2>Zakazivanje novog termina</h2>
 

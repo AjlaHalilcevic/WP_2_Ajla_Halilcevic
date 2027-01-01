@@ -199,7 +199,130 @@ try {
             "id" => $pdo->lastInsertId()
         ], JSON_UNESCAPED_UNICODE);
 
-    } else {
+    } elseif ($metoda === "PUT") {
+
+        $tipSadrzaja = strtolower(
+            trim(explode(";", $_SERVER["CONTENT_TYPE"] ?? "")[0])
+        );
+
+        if ($tipSadrzaja !== "application/json") {
+            
+            http_response_code(415);
+
+            echo json_encode([
+                "uspjeh" => false,
+                "poruka" => "Ocekivan je JSON format."
+            ]);
+
+            exit;
+
+        }
+
+        $id = filter_input(
+            INPUT_GET,
+            "id",
+            FILTER_VALIDATE_INT
+        );
+
+        if (!$id || $id < 1) {
+
+            http_response_code(400);
+
+            echo json_encode([
+                "uspjeh" => false,
+                "poruka" => "ID termina nije ispravan."
+            ]);
+
+            exit;
+
+        }
+
+        $podaci = json_decode(
+            file_get_contents("php://input"), true
+        );
+
+        $status = $podaci["status"] ?? "";
+
+        $dozvoljeniStatusi = [
+            "Završen",
+            "Otkazan"
+        ];
+
+        if (!is_array($podaci) ||
+            !is_string($status) ||
+            !in_array($status, $dozvoljeniStatusi, true)) {
+
+            http_response_code(400);
+
+            echo json_encode([
+                "uspjeh" => false,
+                "poruka" => "Status termina nije ispravan."
+            ]);
+
+            exit;
+        }
+
+        $upit = $pdo->prepare(
+            "UPDATE termini
+            SET status = :status
+            WHERE id = :id
+            AND status = 'Zakazan'"
+        );
+
+        $upit->bindValue(
+            ":status", $status, PDO::PARAM_STR
+        );
+
+        $upit->bindValue(
+            ":id", $id, PDO::PARAM_INT
+        );
+
+        $upit->execute();
+
+        if ($upit->rowCount() === 0) {
+
+            $provjera = $pdo->prepare(
+                "SELECT id FROM termini
+                WHERE id = :id"
+            );
+
+            $provjera->bindValue(
+                ":id", $id, PDO::PARAM_INT
+            );
+
+            $provjera->execute();
+
+            if (!$provjera->fetch()) {
+
+                http_response_code(404);
+
+                echo json_encode([
+                    "uspjeh" => false,
+                    "poruka" => "Termin nije pronadjen."
+                ]);
+
+            } else {
+
+                http_response_code(409);
+
+                echo json_encode([
+                    "uspjeh" => false,
+                    "poruka" => "Status ovog termina nije moguce mijenjati."
+                ]);
+            }
+
+            exit;
+            
+        }
+
+        http_response_code(200);
+
+        echo json_encode([
+            "uspjeh" => true,
+            "poruka" => "Status termina je uspjesno izmijenjen."
+        ], JSON_UNESCAPED_UNICODE);
+
+        } else {
 
         http_response_code(405);
 
@@ -211,7 +334,7 @@ try {
 
 } catch (PDOException $e) {
 
-    $kodGreske = (int) $e->errorInfo[1] ?? 0;
+    $kodGreske = (int) ($e->errorInfo[1] ?? 0);
 
     if ($kodGreske === 1062) {
 

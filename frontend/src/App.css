@@ -641,3 +641,55 @@
     grid-template-columns: 1fr;
   }
 }
+
+.appointment-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.complete-button,
+.cancel-appointment-button {
+  padding: 7px 12px;
+  border: none;
+  border-radius: 6px;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.complete-button {
+  background-color: #e3f4e9;
+  color: #287a4a;
+}
+
+.complete-button:hover {
+  background-color: #cbead6;
+}
+
+.cancel-appointment-button {
+  background-color: #fde7e7;
+  color: #b84242;
+}
+
+.cancel-appointment-button:hover {
+  background-color: #f8cccc;
+}
+
+.complete-button:disabled,
+.cancel-appointment-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.no-actions {
+  color: #9aa5af;
+  font-size: 14px;
+}
+
+.appointment-form-card {
+  margin-bottom: 25px;
+}

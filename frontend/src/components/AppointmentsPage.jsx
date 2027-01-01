@@ -8,6 +8,9 @@ function AppointmentsPage({ pacijenti, ucitavanjePacijenata, greskaPacijenata })
     const [ucitavanje, setUcitavanje] = useState(true)
     const [greska, setGreska] = useState('')
     const [osvjezi, setOsvjezi] = useState(0)
+    const [spremanjeStatusa, setSpremanjeStatusa] = useState(null)
+    const [porukaStatusa, setPorukaStatusa] = useState('')
+    const [greskaStatusa, setGreskaStatusa] = useState('')
 
     useEffect(() => {
 
@@ -67,6 +70,69 @@ function AppointmentsPage({ pacijenti, ucitavanjePacijenata, greskaPacijenata })
         setOsvjezi((prethodno) => prethodno + 1)
     }
 
+    async function promijeniStatus(id, status) {
+
+        const pitanje = status === 'Otkazan'
+            ? 'Da li ste sigurni da želite otkazati ovaj termin?'
+            : 'Da li ste sigurni da želite označiti termin kao završen?'
+
+        if (!window.confirm(pitanje)) {
+            return
+        }
+
+        setSpremanjeStatusa(id)
+        setPorukaStatusa('')
+        setGreskaStatusa('')
+
+        try {
+
+            const odgovor = await fetch(
+                `/api/termini.php?id=${id}`,
+                {
+                    method: 'PUT',
+
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+
+                    body: JSON.stringify({
+                        status: status
+                    }) 
+                }
+            )
+
+            const rezultat = await odgovor.json()
+
+            if (!odgovor.ok || !rezultat.uspjeh) {
+
+                setGreskaStatusa(
+                    rezultat.poruka ||
+                    'Nije moguće promijeniti status termina.'
+                )
+
+                return
+            }
+
+            setPorukaStatusa(
+                status === 'Otkazan'
+                    ? 'Termin je uspješno otkazan.'
+                    : 'Termin je uspješno označen kao završen.'
+            )
+
+            osvjeziTermine()
+
+        } catch {
+
+            setGreskaStatusa(
+                'Nije moguće povezati se sa serverom.'
+            )
+
+        } finally {
+
+            setSpremanjeStatusa(null)
+        }
+    }
+
     return (
         <>
 
@@ -104,6 +170,18 @@ function AppointmentsPage({ pacijenti, ucitavanjePacijenata, greskaPacijenata })
 
                 <h2>Lista termina</h2>
 
+                {porukaStatusa && (
+                    <p className="success-message" role="status">
+                        {porukaStatusa}
+                    </p>
+                )}
+
+                {greskaStatusa && (
+                    <p className="error-message" role="alert">
+                        {greskaStatusa}
+                    </p>
+                )}
+
                 {ucitavanje && (
                     <p>Učitavanje termina...</p>
                 )}
@@ -115,7 +193,11 @@ function AppointmentsPage({ pacijenti, ucitavanjePacijenata, greskaPacijenata })
                 )}
 
                 {!ucitavanje && !greska && (
-                    <AppointmentTable termini={termini} />
+                    <AppointmentTable 
+                        termini={termini}
+                        onPromjenaStatusa={promijeniStatus}
+                        spremanjeStatusa={spremanjeStatusa} 
+                    />
                 )}
 
             </section>
