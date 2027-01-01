@@ -210,7 +210,11 @@ function Ordinacija({ korisnik, onOdjava, odjavaUToku, greskaOdjave }) {
       )}
 
       {stranica === 'termini' && (
-        <AppointmentsPage />
+        <AppointmentsPage
+          pacijenti={pacijenti}
+          ucitavanjePacijenata={ucitavanje}
+          greskaPacijenata={greska}  
+        />
       )}
 
     </main>

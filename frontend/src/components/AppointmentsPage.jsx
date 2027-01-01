@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react'
 import AppointmentTable from './AppointmentTable.jsx'
+import AppointmentForm from './AppointmentForm.jsx'
 
-function AppointmentsPage() {
+function AppointmentsPage({ pacijenti, ucitavanjePacijenata, greskaPacijenata }) {
 
     const [termini, setTermini] = useState([])
     const [ucitavanje, setUcitavanje] = useState(true)
     const [greska, setGreska] = useState('')
+    const [osvjezi, setOsvjezi] = useState(0)
 
     useEffect(() => {
 
@@ -23,6 +25,7 @@ function AppointmentsPage() {
                 if (odgovor.ok && rezultat.uspjeh) {
 
                     setTermini(rezultat.podaci)
+                    setGreska('')
 
                 } else {
 
@@ -55,7 +58,14 @@ function AppointmentsPage() {
         return () => {
             aktivno = false
         }
-    }, [])
+    }, [osvjezi])
+
+    function osvjeziTermine() {
+
+        setUcitavanje(true)
+        setGreska('')
+        setOsvjezi((prethodno) => prethodno + 1)
+    }
 
     return (
         <>
@@ -70,6 +80,25 @@ function AppointmentsPage() {
                 </p>
 
             </header>
+
+            {ucitavanjePacijenata && (
+                <p>Učitavanje pacijenata...</p>
+            )}
+
+            {greskaPacijenata && (
+                <p className="error-message">
+                    {greskaPacijenata}
+                </p>
+            )}
+
+            {!ucitavanjePacijenata && 
+                !greskaPacijenata && (
+
+                    <AppointmentForm
+                        pacijenti={pacijenti}
+                        onDodano={osvjeziTermine}
+                    />
+                )}
 
             <section className="content-card">
 

@@ -555,3 +555,89 @@
   background-color: #eceff2;
   color: #66717c;
 }
+
+.appointment-form {
+  margin-top: 22px;
+}
+
+.appointment-form-grid {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr;
+  gap: 20px;
+  margin-bottom: 22px;
+}
+
+.appointment-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.appointment-field label {
+  color: #334b60;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.appointment-field input,
+.appointment-field select {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #d7dfe6;
+  border-radius: 7px;
+  background-color: #f9fbfc;
+  color: #334b60;
+  font-family: inherit;
+  font-size: 14px;
+  box-sizing: border-box;
+  outline: none;
+}
+
+.appointment-field input:focus,
+.appointment-field select:focus {
+  border-color: #397fa7;
+  box-shadow: 0 0 0 3px rgba(57, 127, 167, 0.12);
+}
+
+.appointment-submit {
+  padding: 12px 20px;
+  background-color: #397fa7;
+  color: white;
+  border: none;
+  border-radius: 7px;
+  font-size: 14px;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.appointment-submit:hover {
+  background-color: #1e4363;
+}
+
+.appointment-submit:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.appointment-form .success-message {
+  background-color: #e5f5eb;
+  color: #287a4a;
+  padding: 12px;
+  border-radius: 6px;
+  margin-bottom: 16px;
+}
+
+.appointment-form .error-message {
+  background-color: #fdecec;
+  color: #b63d3d;
+  padding: 12px;
+  border-radius: 6px;
+  margin-bottom: 16px;
+}
+
+@media (max-width: 850px) {
+  .appointment-form-grid {
+    grid-template-columns: 1fr;
+  }
+}

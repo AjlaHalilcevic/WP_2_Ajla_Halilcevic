@@ -18,6 +18,14 @@ CREATE TABLE IF NOT EXISTS termini (
     datum DATE NOT NULL,
     vrijeme TIME NOT NULL,
     status VARCHAR(30) NOT NULL DEFAULT 'Zakazan',
+    aktivni_slot TINYINT GENERATED ALWAYS AS (
+        CASE
+            WHEN status = 'Otkazan' THEN NULL
+            ELSE 1
+        END
+    ) STORED,
+
+    UNIQUE KEY jedinstveni_termin (datum, vrijeme, aktivni_slot),
     FOREIGN KEY (pacijent_id) REFERENCES pacijenti(id) 
 );
 
