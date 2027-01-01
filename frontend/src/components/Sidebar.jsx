@@ -36,6 +36,17 @@ function Sidebar({ stranica, onPromjena, korisnik, onOdjava, odjavaUToku, greska
                     </button>
                 )}
 
+                {korisnik.uloga === 'admin' && (
+                    <button
+                        className={
+                            stranica === 'termini' 
+                                ? 'active' : ''}
+                        onClick={() => onPromjena('termini')}
+                    >
+                        Termini
+                    </button>
+                )}
+
             </nav>
 
             <div className="sidebar-user">

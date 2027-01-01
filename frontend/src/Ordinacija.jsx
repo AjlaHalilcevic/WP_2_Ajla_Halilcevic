@@ -3,6 +3,7 @@ import Sidebar from './components/Sidebar.jsx'
 import PatientTable from './components/PatientTable.jsx'
 import PatientForm from './components/PatientForm.jsx'
 import StatCard from './components/StatCard.jsx'
+import AppointmentsPage from './components/AppointmentsPage.jsx'
 
 import './App.css'
 
@@ -206,6 +207,10 @@ function Ordinacija({ korisnik, onOdjava, odjavaUToku, greskaOdjave }) {
             )}
           </section>
         </>
+      )}
+
+      {stranica === 'termini' && (
+        <AppointmentsPage />
       )}
 
     </main>
