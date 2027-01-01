@@ -1,10 +1,18 @@
 <?php
 
 header("Content-Type: application/json; charset=utf-8");
+header("Cache-Control: no-store");
 
 require_once __DIR__ . "/db.php";
+require_once __DIR__ . "/autorizacija.php";
 
 $metoda = $_SERVER["REQUEST_METHOD"];
+
+zahtijevajPrijavu();
+
+if ($metoda === "DELETE") {
+    zahtijevajAdmina();
+}
 
 try {
     if ($metoda === "GET") {
