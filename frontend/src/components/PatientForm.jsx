@@ -129,7 +129,7 @@ function PatientForm({ onDodano, pacijent, onOdustani }) {
 
                 <div className="form-group">
                     <label htmlFor="datum_rodjenja">
-                        DAtum rođenja
+                        Datum rođenja
                     </label>
 
                     <input

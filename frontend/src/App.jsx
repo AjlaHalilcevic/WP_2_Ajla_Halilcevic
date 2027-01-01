@@ -1,215 +1,150 @@
 import { useEffect, useState } from 'react'
-import Sidebar from './components/Sidebar.jsx'
-import PatientTable from './components/PatientTable.jsx'
-import PatientForm from './components/PatientForm.jsx'
-import StatCard from './components/StatCard.jsx'
+import AuthForm from './components/AuthForm.jsx'
+import Ordinacija from './Ordinacija.jsx'
+import KorisnickiPortal from './korisnickiPortal.jsx'
 
-import './App.css'
+import './Auth.css'
 
 function App() {
-  const [pacijenti, setPacijenti] = useState([])
-  const [ucitavanje, setUcitavanje] = useState(true)
-  const [greska, setGreska] = useState('')
-  const [osvjezi, setOsvjezi] = useState(0)
-  const [pacijentZaIzmjenu, setPacijentZaIzmjenu] = useState(null)
-  const [porukaBrisanja, setPorukaBrisanja] = useState('')
-  const [greskaBrisanja, setGreskaBrisanja] =useState('')
-  const [brisanje, setBrisanje] = useState(false)
-  const [stranica, setStranica] = useState('pocetna')
 
-  useEffect(() => {
+    const [korisnik, setKorisnik] = useState(null)
+    const [ucitavanje, setUcitavanje] = useState(true)
+    const [greska, setGreska] = useState('')
+    const [odjavaUToku, setOdjavaUToku] = useState(false)
+    const [greskaOdjave, setGreskaOdjave] = useState('')
 
-    let aktivno = true
-    fetch('/api/pacijenti.php')
-      .then((odgovor) => odgovor.json())
-      .then((rezultat) => {
+    useEffect(() => {
 
-        if (!aktivno) return
+        let aktivno = true
+        
+        async function provjeriSesiju() {
 
-        if (rezultat.uspjeh) {
-          setPacijenti(rezultat.podaci)
-        } else {
-          setGreska(rezultat.poruka)
+            try {
+
+                const odgovor = await fetch(
+                    '/api/trenutni_korisnik.php'
+                )
+
+                const rezultat = await odgovor.json()
+
+                if (!aktivno) return
+
+                if (odgovor.ok && rezultat.uspjeh) {
+
+                    setKorisnik(rezultat.korisnik)
+
+                } else if (odgovor.status !== 401) {
+
+                    setGreska('Nije moguće provjeriti sesiju.')
+                }
+
+            } catch {
+
+                if (aktivno) {
+
+                    setGreska('Nije moguće povezati se sa serverom.')
+                }
+
+            } finally {
+
+                if (aktivno) {
+
+                    setUcitavanje(false)
+                }
+            }
         }
 
-      })
-      .catch(() => {
-        if (aktivno) {
-          setGreska('Nije moguce ucitati pacijente.')
+        provjeriSesiju()
+
+        return () => {
+            aktivno = false
         }
-      })
-      .finally(() => {
-        if (aktivno) {
-          setUcitavanje(false)
+    }, [])
+
+    async function odjaviSe() {
+
+        setOdjavaUToku(true)
+        setGreskaOdjave('')
+
+        try {
+
+            const odgovor = await fetch('/api/odjava.php', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                }
+            })
+
+            const rezultat = await odgovor.json()
+
+            if (odgovor.ok && rezultat.uspjeh) {
+
+                setKorisnik(null)
+
+            } else {
+
+                setGreskaOdjave(
+                    rezultat.poruka || 'Odjava nije uspjela.'
+                )
+            }
+
+        } catch {
+
+            setGreskaOdjave('Nije moguće izvršiti odjavu.')
+
+        } finally {
+
+            setOdjavaUToku(false)
         }
-      })
-
-      return () => {
-        aktivno = false
-      }
-  }, [osvjezi])
-
-  async function obrisiPacijenta(pacijent) {
-
-    if (brisanje) return
-
-    const potvrda = window.confirm(
-      `Da li ste sigurni da želite obrisati pacijenta ${pacijent.ime} ${pacijent.prezime}?`
-    )
-
-    if (!potvrda) return
-
-    setPorukaBrisanja('')
-    setGreskaBrisanja('')
-    setBrisanje(true)
-
-    try {
-
-      const odgovor = await fetch(
-        `/api/pacijenti.php?id=${pacijent.id}`,
-        {
-          method: 'DELETE'
-        }
-      )
-
-      const rezultat = await odgovor.json()
-
-      if (odgovor.ok && rezultat.uspjeh) {
-        setPorukaBrisanja(
-          'Pacijent je uspješno obrisan.'
-        )
-
-        setPacijentZaIzmjenu((prethodni) =>
-          prethodni?.id === pacijent.id ? null : prethodni
-        )
-
-        setUcitavanje(true)
-        setGreska('')
-        setOsvjezi((prethodni) => prethodni + 1)
-
-      } else {
-        setGreskaBrisanja(
-          rezultat.poruka || 'Brisanje nije uspjelo.'
-        )
-      }
-
-    } catch {
-      setGreskaBrisanja(
-        'Greška pri komunikaciji sa serverom.'
-      )
-    } finally {
-
-      setBrisanje(false)
-
     }
-    
-  }
 
-  return (
-    <div className="app-layout">
+    if (ucitavanje) {
 
-      <Sidebar 
-        stranica={stranica}
-        onPromjena={(novaStranica) => {
-          setStranica(novaStranica)
-          window.scrollTo(0, 0)
-        }}
-      />
+        return (
+            <div className="auth-page">
 
-      <main className="main-content">
+                <div className="auth-card">
 
-        {}
-        {stranica === 'pocetna' && (
-          <>
-            <header className="page-header">
-              <h1>Pregled ordinacije</h1>
-              <p>Dobro došli u informacioni sistem LaminaDent.</p>
-            </header>
+                    <p className="auth-error">{greska}</p>
 
-            <section className="statistics">
+                    <button
+                        className="auth-button"
+                        onClick={() => window.location.reload()}
+                    >
+                        Pokušaj ponovo
+                    </button>
+                </div>
+            </div>
+        )
+    }
 
-            <StatCard
-              naziv="Ukupno pacijenata"
-              vrijednost={
-                ucitavanje || greska
-                ? '_'
-                : pacijenti.length
-              }
-              opis="Evidentirani pacijenti"
+    if (!korisnik) {
+
+        return (
+            <AuthForm onPrijava={setKorisnik} />
+        )
+    }
+
+    if (korisnik.uloga !== 'admin') {
+
+        return (
+            <KorisnickiPortal
+                korisnik={korisnik}
+                onOdjava={odjaviSe}
+                odjavaUToku={odjavaUToku}
+                greskaOdjave={greskaOdjave}
             />
+        )
+    }
 
-            </section>
-
-            {greska && (
-              <p className="error-message">
-                {greska}
-              </p>
-            )}
-          </>
-        )}
-        {}
-
-        {stranica === 'pacijenti' && (
-          <>
-            <header className="page-header">
-              <h1>Pacijenti</h1>
-              <p>Evidencija i upravljanje podacima pacijenata ordinacije.</p>
-            </header>
-
-            <section className="content-card form-card">
-
-              <PatientForm
-                key={pacijentZaIzmjenu?.id ?? 'novi'}
-                pacijent={pacijentZaIzmjenu}
-                onOdustani={() => setPacijentZaIzmjenu(null)}
-                onDodano={() => {
-                  setUcitavanje(true)
-                  setGreska('')
-                  setOsvjezi((prethodni) => prethodni + 1)
-                }}
-              />
-            </section>
-
-            <section className='content-card'>
-
-            <h2>Lista pacijenata</h2>
-
-            {porukaBrisanja && (
-              <p className="success-message">
-                {porukaBrisanja}
-              </p>
-            )}
-
-            {greskaBrisanja && (
-              <p className="error-message">
-                {greskaBrisanja}
-              </p>
-            )}
-
-            {ucitavanje && (
-              <p>Učitavanje podataka...</p>
-            )}
-
-            {greska && (
-              <p className="error-message">{greska}</p>
-            )}
-
-            {!ucitavanje && !greska && (
-              <PatientTable 
-                pacijenti={pacijenti}
-                onIzmijeni={setPacijentZaIzmjenu}
-                onObrisi={obrisiPacijenta}
-                brisanje={brisanje}  
-              />
-            )}
-          </section>
-        </>
-      )}
-
-    </main>
-
-  </div>
-  )
+    return (
+        <Ordinacija
+            korisnik={korisnik}
+            onOdjava={odjaviSe}
+            odjavaUToku={odjavaUToku}
+            greskaOdjave={greskaOdjave}
+        />
+    )
 }
 
 export default App

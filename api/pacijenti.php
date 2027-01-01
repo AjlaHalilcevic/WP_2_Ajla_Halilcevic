@@ -8,11 +8,7 @@ require_once __DIR__ . "/autorizacija.php";
 
 $metoda = $_SERVER["REQUEST_METHOD"];
 
-zahtijevajPrijavu();
-
-if ($metoda === "DELETE") {
-    zahtijevajAdmina();
-}
+zahtijevajAdmina();
 
 try {
     if ($metoda === "GET") {

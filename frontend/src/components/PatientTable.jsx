@@ -1,4 +1,4 @@
-function PatientTable({ pacijenti, onIzmijeni, onObrisi, brisanje }) {
+function PatientTable({ pacijenti, onIzmijeni, onObrisi, brisanje, mozeBrisati }) {
 return (
     <div className="table-container">
 
@@ -35,15 +35,17 @@ return (
                                     Izmijeni
                                 </button>
 
-                                <button
-                                    type="button"
-                                    className="delete-button"
-                                    onClick={() => onObrisi(pacijent)}
-                                    disabled={brisanje}
-                                >
-                                    Obriši
-                                </button>
-                                
+                                {mozeBrisati && (
+
+                                    <button
+                                        type="button"
+                                        className="delete-button"
+                                        onClick={() => onObrisi(pacijent)}
+                                        disabled={brisanje}
+                                    >
+                                        Obriši
+                                    </button>
+                                )}
                             </div>
 
                         </td>
